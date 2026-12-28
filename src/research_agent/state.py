@@ -4,11 +4,12 @@ from typing import TypedDict,Annotated
 class Evidence(TypedDict):
     url : str
     title : str
-    snippets : str
+    snippet : str
     domain : str
     claim : str
     relevance : float 
     tier : float
+    corroboration : float
     proof_score : float
     accepted : bool
 
