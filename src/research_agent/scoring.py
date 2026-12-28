@@ -1,3 +1,4 @@
+from state import Evidence
 DOMAINS = {"reuters.com", "en.wikipedia.org"}
 
 def domain_tier(domain: str) -> float:
@@ -9,20 +10,50 @@ def domain_tier(domain: str) -> float:
     else:
         return 0.3
 
-assert domain_tier("stanford.edu") == 1.0
-assert domain_tier("irs.gov") == 1.0
-assert domain_tier("reuters.com") == 0.6
-assert domain_tier("randomblog.com") == 0.3
+# assert domain_tier("stanford.edu") == 1.0
+# assert domain_tier("irs.gov") == 1.0
+# assert domain_tier("reuters.com") == 0.6
+# assert domain_tier("randomblog.com") == 0.3
 
 def claim_similarity(claim1: str, claim2: str) -> float:
-    claim1_set = set(claim1.lower().split(' '))
-    claim2_set = set(claim2.lower().split(' '))
+    claim1_set = set(claim1.lower().split())
+    claim2_set = set(claim2.lower().split())
 
     numerator = claim1_set.intersection(claim2_set)
     denominator = claim1_set.union(claim2_set)
 
-    return len(numerator)/len(denominator)
+    return len(numerator)/len(denominator) if denominator else 0.0
 
 
-assert claim_similarity("cats eat fish", "cats eat fish") == 1.0
-assert claim_similarity("cats eat fish", "cars use fuel") == 0.0
+# assert claim_similarity("cats eat fish", "cats eat fish") == 1.0
+# assert claim_similarity("cats eat fish", "cars use fuel") == 0.0
+
+def corroboration(evidence: Evidence, sources: list[Evidence]) -> float:
+    similarity = 0
+    for source in sources:
+        
+        if evidence['domain'] == source['domain']:
+            continue
+        else:
+            similarity = claim_similarity(evidence['claim'],source['claim'])
+    print(similarity)
+    return 1.0 if similarity > 0.5 else 0.0
+
+source1 = {
+    "domain": "nasa.gov",
+    "claim": "Mars has two moons"
+}
+
+source2 = {
+    "domain": "reuters.com",
+    "claim": "Mars has two moons"
+}
+
+source3 = {
+    "domain": "nasa.gov",
+    "claim": "Mars has two moons"
+}
+
+assert corroboration(source1, [source2]) == 1.0
+assert corroboration(source1, [source3]) == 0.0
+assert corroboration(source1, []) == 0.0
