@@ -1,0 +1,6 @@
+langgraph
+langchain-core
+langchain-openrouter 
+ddgs
+pydantic 
+python-dotenv
