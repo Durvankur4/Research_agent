@@ -13,3 +13,16 @@ assert domain_tier("stanford.edu") == 1.0
 assert domain_tier("irs.gov") == 1.0
 assert domain_tier("reuters.com") == 0.6
 assert domain_tier("randomblog.com") == 0.3
+
+def claim_similarity(claim1: str, claim2: str) -> float:
+    claim1_set = set(claim1.lower().split(' '))
+    claim2_set = set(claim2.lower().split(' '))
+
+    numerator = claim1_set.intersection(claim2_set)
+    denominator = claim1_set.union(claim2_set)
+
+    return len(numerator)/len(denominator)
+
+
+assert claim_similarity("cats eat fish", "cats eat fish") == 1.0
+assert claim_similarity("cats eat fish", "cars use fuel") == 0.0
