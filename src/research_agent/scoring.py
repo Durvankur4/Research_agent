@@ -38,20 +38,20 @@ def corroboration(evidence: Evidence, sources: list[Evidence]) -> float:
             return 1.0
     return 0.0
 
-source1 = {
-    "domain": "nasa.gov",
-    "claim": "Mars has two moons"
-}
+# source1 = {
+#     "domain": "nasa.gov",
+#     "claim": "Mars has two moons"
+# }
 
-source2 = {
-    "domain": "reuters.com",
-    "claim": "Mars has two moons"
-}
+# source2 = {
+#     "domain": "reuters.com",
+#     "claim": "Mars has two moons"
+# }
 
-source3 = {
-    "domain": "nasa.gov",
-    "claim": "Mars has two moons"
-}
+# source3 = {
+#     "domain": "nasa.gov",
+#     "claim": "Mars has two moons"
+# }
 
 # assert corroboration(source1, [source2]) == 1.0
 # assert corroboration(source1, [source3]) == 0.0
@@ -62,3 +62,20 @@ source3 = {
 def compute_proof_score(relevence : float, tier : float ,corroboration_score : float) -> float:
     return 0.5 * relevence + 0.2 * tier + 0.3 * corroboration_score
     
+def score_sources(sources : list[Evidence], threshold=0.65) -> list[Evidence]:
+    scored : list[Evidence] = []
+
+    for item in sources:
+        corroboration_score = corroboration(item,sources)
+        tier = domain_tier(item["domain"])
+        proof_score = compute_proof_score(item['relevance'], tier, corroboration_score)
+        scored.append(
+            {
+                **item,
+                'tier' : tier,
+                'corroboration' : corroboration_score,
+                'proof_score' : proof_score,
+                'accepted' : proof_score >= threshold and item['relevance'] >= 0.5
+            }
+        )
+    return scored

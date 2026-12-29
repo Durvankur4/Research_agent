@@ -5,6 +5,7 @@ from research_agent.scoring import (
     compute_proof_score,
     corroboration,
     domain_tier,
+    score_sources,
 )
 
 
@@ -63,6 +64,40 @@ class ProofScoreTests(unittest.TestCase):
     def test_weak_evidence(self):
         self.assertAlmostEqual(compute_proof_score(0.8, 0.3, 0.0), 0.46)
 
+class ScoreSourcesTests(unittest.TestCase):
+    def hit(self, domain, claim, relevance):
+        return {"domain": domain, "claim": claim, "relevance": relevance}
+
+    def test_corroborated_gov_source_is_accepted(self):
+        sources = [
+            self.hit("nasa.gov", "Mars has two moons", 0.8),
+            self.hit("reuters.com", "Mars has two moons", 0.8),
+        ]
+        scored = score_sources(sources)
+        nasa = scored[0]
+        self.assertEqual(nasa["tier"], 1.0)
+        self.assertEqual(nasa["corroboration"], 1.0)
+        self.assertAlmostEqual(nasa["proof_score"], 0.9)
+        self.assertTrue(nasa["accepted"])
+
+    def test_low_relevance_is_rejected(self):
+        sources = [
+            self.hit("nasa.gov", "Mars has two moons", 0.4),
+            self.hit("reuters.com", "Mars has two moons", 0.8),
+        ]
+        scored = score_sources(sources)
+        self.assertAlmostEqual(scored[0]["proof_score"], 0.7)
+        self.assertFalse(scored[0]["accepted"])
+
+    def test_lone_blog_is_rejected(self):
+        scored = score_sources([self.hit("blog.com", "Mars has two moons", 0.8)])
+        self.assertAlmostEqual(scored[0]["proof_score"], 0.46)
+        self.assertFalse(scored[0]["accepted"])
+
+    def test_original_list_is_unchanged(self):
+        sources = [self.hit("blog.com", "Mars has two moons", 0.8)]
+        score_sources(sources)
+        self.assertNotIn("accepted", sources[0])
 
 if __name__ == "__main__":
     unittest.main()
