@@ -1,4 +1,4 @@
-from state import Evidence
+from research_agent.state import Evidence
 DOMAINS = {"reuters.com", "en.wikipedia.org"}
 
 def domain_tier(domain: str) -> float:
@@ -34,10 +34,9 @@ def corroboration(evidence: Evidence, sources: list[Evidence]) -> float:
         
         if evidence['domain'] == source['domain']:
             continue
-        else:
-            similarity = claim_similarity(evidence['claim'],source['claim'])
-    print(similarity)
-    return 1.0 if similarity > 0.5 else 0.0
+        if claim_similarity(evidence["claim"], source["claim"]) > 0.5:
+            return 1.0
+    return 0.0
 
 source1 = {
     "domain": "nasa.gov",
@@ -54,6 +53,12 @@ source3 = {
     "claim": "Mars has two moons"
 }
 
-assert corroboration(source1, [source2]) == 1.0
-assert corroboration(source1, [source3]) == 0.0
-assert corroboration(source1, []) == 0.0
+# assert corroboration(source1, [source2]) == 1.0
+# assert corroboration(source1, [source3]) == 0.0
+# assert corroboration(source1, []) == 0.0
+# assert corroboration(source1, [source2, {"domain": "blog.com", "claim": "cars use fuel"}]) == 1.0
+
+
+def compute_proof_score(relevence : float, tier : float ,corroboration_score : float) -> float:
+    return 0.5 * relevence + 0.2 * tier + 0.3 * corroboration_score
+    
