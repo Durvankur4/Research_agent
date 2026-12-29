@@ -29,9 +29,7 @@ def claim_similarity(claim1: str, claim2: str) -> float:
 # assert claim_similarity("cats eat fish", "cars use fuel") == 0.0
 
 def corroboration(evidence: Evidence, sources: list[Evidence]) -> float:
-    similarity = 0
-    for source in sources:
-        
+    for source in sources: 
         if evidence['domain'] == source['domain']:
             continue
         if claim_similarity(evidence["claim"], source["claim"]) > 0.5:
@@ -59,8 +57,8 @@ def corroboration(evidence: Evidence, sources: list[Evidence]) -> float:
 # assert corroboration(source1, [source2, {"domain": "blog.com", "claim": "cars use fuel"}]) == 1.0
 
 
-def compute_proof_score(relevence : float, tier : float ,corroboration_score : float) -> float:
-    return 0.5 * relevence + 0.2 * tier + 0.3 * corroboration_score
+def compute_proof_score(relevance : float, tier : float ,corroboration_score : float) -> float:
+    return 0.5 * relevance + 0.2 * tier + 0.3 * corroboration_score
     
 def score_sources(sources : list[Evidence], threshold=0.65) -> list[Evidence]:
     scored : list[Evidence] = []
