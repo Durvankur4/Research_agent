@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch
-from research_agent.search import domain_from_url, search_web
+
+from research_agent.search import domain_from_url, search_web, search_round
 
 class DomainFromUrlTests(unittest.TestCase):
     def test_strips_www(self):
@@ -57,6 +58,63 @@ class SearchWebTests(unittest.TestCase):
     def test_empty_results(self, mock_ddgs):
         mock_ddgs.return_value.text.return_value = []
         self.assertEqual(search_web("nothing"), [])
+
+
+class SearchRoundTests(unittest.TestCase):
+    def hit(self, url):
+        return {
+            "url": url,
+            "title": "t",
+            "snippet": "s",
+            "domain": "example.com",
+            "claim": "",
+            "relevance": 0.0,
+            "tier": 0.0,
+            "corroboration": 0.0,
+            "proof_score": 0.0,
+            "accepted": False,
+        }
+
+    @patch("research_agent.search.search_web")
+    def test_dedupes_same_url_across_queries(self, mock_search):
+        mock_search.side_effect = [
+            [self.hit("https://nasa.gov/a"), self.hit("https://reuters.com/b")],
+            [self.hit("https://nasa.gov/a"), self.hit("https://blog.com/c")],
+        ]
+        results = search_round(["q1", "q2"])
+        self.assertEqual(
+            [item["url"] for item in results],
+            [
+                "https://nasa.gov/a",
+                "https://reuters.com/b",
+                "https://blog.com/c",
+            ],
+        )
+
+    @patch("research_agent.search.search_web")
+    def test_stops_at_cap(self, mock_search):
+        mock_search.return_value = [
+            self.hit("https://a.com/1"),
+            self.hit("https://a.com/2"),
+            self.hit("https://a.com/3"),
+        ]
+        results = search_round(["q1", "q2"], cap=2)
+        self.assertEqual(len(results), 2)
+        mock_search.assert_called_once_with("q1", max_results=4)
+
+    @patch("research_agent.search.search_web")
+    def test_skips_empty_url(self, mock_search):
+        mock_search.return_value = [
+            self.hit(""),
+            self.hit("https://nasa.gov/a"),
+        ]
+        results = search_round(["q1"])
+        self.assertEqual([item["url"] for item in results], ["https://nasa.gov/a"])
+
+    @patch("research_agent.search.search_web")
+    def test_empty_queries_returns_empty(self, mock_search):
+        self.assertEqual(search_round([]), [])
+        mock_search.assert_not_called()
 
 
 if __name__ == "__main__":

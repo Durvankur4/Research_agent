@@ -18,10 +18,10 @@ def search_web(query: str, max_results: int = 4) -> list[Evidence]:
     ddgs = DDGS().text(query, max_results=max_results)
 
     for item in ddgs:
-        url = item['href']
+        url = item.get('href')
 
         hit : Evidence = {
-        'url' : item['href'],
+        'url' : url,
         'title' : item['title'],
         'snippet' : item['body'],
         'domain' : domain_from_url(url),
@@ -36,3 +36,23 @@ def search_web(query: str, max_results: int = 4) -> list[Evidence]:
         
 
     return sources
+
+def search_round(queries: list[str], per_query: int = 4, cap: int = 8) -> list[Evidence]:
+    url_set = set()
+    unique_sources : list[Evidence] = []
+    for query in queries:
+        sources = search_web(query, max_results=per_query)
+        for source in sources:
+            if not source.get("url"):
+                continue
+
+            if source.get('url') in url_set :
+                continue
+            else:
+                url_set.add(source.get('url'))
+                unique_sources.append(source)
+
+            if len(unique_sources) == cap:
+                return unique_sources
+
+    return unique_sources
