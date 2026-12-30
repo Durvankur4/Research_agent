@@ -47,3 +47,15 @@ def get_llm() -> ChatOpenRouter:
     )
 
     return llm
+
+def ask_json(prompt: str) -> dict:
+    llm = get_llm()
+
+    for _ in range(2):
+        response = llm.invoke(prompt)
+        try:
+            return parse_json_object(response.content)
+        except ValueError:
+            pass
+
+    raise ValueError("model did not return valid JSON after 2 attempts")

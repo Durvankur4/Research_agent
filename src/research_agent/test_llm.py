@@ -2,7 +2,9 @@ import os
 import unittest
 from unittest.mock import patch
 
-from research_agent.llm import get_llm, parse_json_object
+from langchain_core.messages import AIMessage
+
+from research_agent.llm import ask_json, get_llm, parse_json_object
 
 class ParseJsonObjectTests(unittest.TestCase):
     def test_parses_plain_object(self):
@@ -72,6 +74,40 @@ class GetLlmTests(unittest.TestCase):
                 get_llm()
         mock_chat.assert_not_called()
 
+@patch("research_agent.llm.get_llm")
+class AskJsonTests(unittest.TestCase):
+    def fake_replies(self, mock_get_llm, *replies):
+        llm = mock_get_llm.return_value
+        llm.invoke.side_effect = [AIMessage(content=r) for r in replies]
+        return llm
+
+    def test_returns_parsed_json(self, mock_get_llm):
+        llm = self.fake_replies(mock_get_llm, '{"ok": true}')
+        self.assertEqual(ask_json("hello"), {"ok": True})
+        llm.invoke.assert_called_once_with("hello")
+
+    def test_empty_object_is_valid(self, mock_get_llm):
+        self.fake_replies(mock_get_llm, "{}")
+        self.assertEqual(ask_json("hello"), {})
+
+    def test_retries_once_after_bad_json(self, mock_get_llm):
+        llm = self.fake_replies(mock_get_llm, "not json", '{"ok": true}')
+        self.assertEqual(ask_json("hello"), {"ok": True})
+        self.assertEqual(llm.invoke.call_count, 2)
+        mock_get_llm.assert_called_once()
+
+    def test_raises_after_two_bad_replies(self, mock_get_llm):
+        llm = self.fake_replies(mock_get_llm, "bad", "still bad", '{"ok": true}')
+        with self.assertRaises(ValueError):
+            ask_json("hello")
+        self.assertEqual(llm.invoke.call_count, 2)
+
+    def test_does_not_retry_network_errors(self, mock_get_llm):
+        llm = mock_get_llm.return_value
+        llm.invoke.side_effect = ConnectionError("offline")
+        with self.assertRaises(ConnectionError):
+            ask_json("hello")
+        self.assertEqual(llm.invoke.call_count, 1)
 
 if __name__ == "__main__":
     unittest.main()
