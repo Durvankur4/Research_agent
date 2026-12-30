@@ -1,5 +1,8 @@
 import json
+import os
 
+from dotenv import load_dotenv
+from langchain_openrouter import ChatOpenRouter
 
 def parse_json_object(text: str) -> dict:
     text = text.strip()
@@ -26,3 +29,21 @@ def parse_json_object(text: str) -> dict:
 #         parse_json_object("not json")
 #     except ValueError as err:
 #         print("caught:", err)
+
+
+def get_llm() -> ChatOpenRouter:
+    load_dotenv()
+
+    api_key = os.getenv('OPENROUTER_API_KEY')
+    if not api_key:
+        raise ValueError("OPENROUTER_API_KEY is missing")
+
+    model = os.getenv('OPENROUTER_MODEL') or "openrouter/free"
+
+    llm = ChatOpenRouter(
+        model=model,
+        api_key=api_key,
+        temperature=0
+    )
+
+    return llm
