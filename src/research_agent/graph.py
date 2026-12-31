@@ -64,7 +64,52 @@ def web_search(state: ResearchState) -> dict:
 
 
 def score_evidence(state: ResearchState) -> dict:
-    ...
+    sources = state.get("sources", [])
+    items = []
+
+    if sources:
+        lines = []
+        for i, source in enumerate(sources):
+            lines.append(f"{i}. {source['title']}: {source['snippet']}")
+        numbered = "\n".join(lines)
+
+        prompt = (
+            f"Question: {state['question']}\n\n"
+            f"Sources:\n{numbered}\n\n"
+            "For each source, give a relevance from 0 to 1 and a short claim "
+            "of at most 8 words stating what the source says about the question. "
+            "Use the exact same wording for sources that agree.\n"
+            'Reply with only JSON: {"items": [{"index": 0, "claim": "...", "relevance": 0.9}]}'
+        )
+
+        try:
+            items = ask_json(prompt).get("items", [])
+        except ValueError:
+            items = []
+
+    by_index = {item["index"]: item for item in items}
+
+    filled = []
+    for i, source in enumerate(sources):
+        item = by_index.get(i, {})
+        filled.append({
+            **source,
+            "claim": item.get("claim", ""),
+            "relevance": float(item.get("relevance", 0.0)),
+        })
+
+    scored = score_sources(filled, threshold=PROOF_THRESHOLD)
+    accepted = [hit for hit in scored if hit["accepted"]]
+    rejected = [hit for hit in scored if not hit["accepted"]]
+
+    return {
+        "sources": scored,
+        "accepted": accepted,
+        "rejected": rejected,
+        "trace": [
+            f"scored {len(scored)} sources: {len(accepted)} accepted, {len(rejected)} rejected"
+        ],
+    }
 
 
 def route_after_score(state: ResearchState) -> str:
