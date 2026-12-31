@@ -2,3 +2,5 @@
 .env
 __pycache__/
 .pytest_cache/
+.usage.json
+.streamlit/secrets.toml

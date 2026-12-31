@@ -2,6 +2,12 @@
 
 Ask a question. The agent searches the web, scores each hit in Python, and answers only from sources that pass the proof bar. If the evidence is too weak after two rounds, it abstains.
 
+
+![Example run](example.png)
+
+GitHub Pages landing page: `docs/index.html`. After Pages is enabled it will be at https://durvankur4.github.io/Research_agent/ and will link to the Streamlit app.
+
+
 ## Proof score
 
 ```text
@@ -28,6 +34,14 @@ PYTHONPATH=src python -m research_agent.main "How many moons does Mars have?"
 ```
 
 The command prints the trace, accepted and rejected sources, the answer or abstention, and the confidence.
+
+Or run the Streamlit page:
+
+```bash
+PYTHONPATH=src streamlit run streamlit_app.py
+```
+
+The page shows progress during a run, allows one graph run per click, and caps the demo at 3 runs per day.
 
 ## Tests
 

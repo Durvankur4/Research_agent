@@ -4,3 +4,4 @@ langchain-openrouter
 ddgs
 pydantic 
 python-dotenv
+streamlit
