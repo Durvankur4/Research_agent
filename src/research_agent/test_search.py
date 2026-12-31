@@ -1,6 +1,8 @@
 import unittest
 from unittest.mock import patch
 
+from ddgs.exceptions import DDGSException
+
 from research_agent.search import domain_from_url, search_web, search_round
 
 class DomainFromUrlTests(unittest.TestCase):
@@ -115,6 +117,21 @@ class SearchRoundTests(unittest.TestCase):
     def test_empty_queries_returns_empty(self, mock_search):
         self.assertEqual(search_round([]), [])
         mock_search.assert_not_called()
+
+    @patch("research_agent.search.search_web")
+    def test_skips_failed_query_and_keeps_later_hits(self, mock_search):
+        mock_search.side_effect = [
+            DDGSException("No results found."),
+            [self.hit("https://nasa.gov/a")],
+        ]
+        results = search_round(["bad query", "good query"])
+        self.assertEqual([item["url"] for item in results], ["https://nasa.gov/a"])
+
+    @patch("research_agent.search.search_web")
+    def test_raises_when_every_query_fails(self, mock_search):
+        mock_search.side_effect = DDGSException("No results found.")
+        with self.assertRaises(DDGSException):
+            search_round(["q1", "q2"])
 
 
 if __name__ == "__main__":
