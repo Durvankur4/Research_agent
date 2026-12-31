@@ -1,2 +1,4 @@
 def main() -> None:
-    print("Hello from research-agent!")
+    from research_agent.main import main as run
+
+    run()
