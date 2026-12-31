@@ -128,7 +128,7 @@ def write_answer(state: ResearchState) -> dict:
     prompt = (
         f"Question: {state['question']}\n\n"
         f"Accepted evidence:\n{evidence}\n\n"
-        "Answer the question using only these facts. Cite the URLs."
+        "Answer the question using only these facts. Do not list sources."
     )
     text = get_llm().invoke(prompt).content
     sources = "\n".join(hit["url"] for hit in accepted)
