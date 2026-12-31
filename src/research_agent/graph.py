@@ -120,8 +120,6 @@ def route_after_score(state: ResearchState) -> str:
     return "abstain"
 
 
-
-
 def write_answer(state: ResearchState) -> dict:
     accepted = state["accepted"]
     evidence = "\n".join(
@@ -144,8 +142,6 @@ def write_answer(state: ResearchState) -> dict:
     }
 
 
-
-
 def abstain(state: ResearchState) -> dict:
     rejected = sorted(
         state.get("rejected", []),
@@ -166,7 +162,21 @@ def abstain(state: ResearchState) -> dict:
     }
 
 
-
-
 def build_graph():
-    ...
+    graph = StateGraph(ResearchState)
+    graph.add_node("plan_search", plan_search)
+    graph.add_node("web_search", web_search)
+    graph.add_node("score_evidence", score_evidence)
+    graph.add_node("write_answer", write_answer)
+    graph.add_node("abstain", abstain)
+    graph.add_edge(START, "plan_search")
+    graph.add_edge("plan_search", "web_search")
+    graph.add_edge("web_search", "score_evidence")
+    graph.add_conditional_edges(
+        "score_evidence",
+        route_after_score,
+        ["plan_search", "write_answer", "abstain"],
+    )
+    graph.add_edge("write_answer", END)
+    graph.add_edge("abstain", END)
+    return graph.compile(checkpointer=MemorySaver())
