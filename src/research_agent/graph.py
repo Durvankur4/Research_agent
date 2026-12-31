@@ -123,7 +123,27 @@ def route_after_score(state: ResearchState) -> str:
 
 
 def write_answer(state: ResearchState) -> dict:
-    ...
+    accepted = state["accepted"]
+    evidence = "\n".join(
+        f"- {hit['claim']} ({hit['url']})" for hit in accepted
+    )
+    prompt = (
+        f"Question: {state['question']}\n\n"
+        f"Accepted evidence:\n{evidence}\n\n"
+        "Answer the question using only these facts. Cite the URLs."
+    )
+    text = get_llm().invoke(prompt).content
+    sources = "\n".join(hit["url"] for hit in accepted)
+    answer = f"{text}\n\nSources:\n{sources}"
+    confidence = sum(hit["proof_score"] for hit in accepted) / len(accepted)
+    return {
+        "answer": answer,
+        "confidence": confidence,
+        "abstained": False,
+        "trace": [f"wrote answer from {len(accepted)} accepted sources"],
+    }
+
+
 
 
 def abstain(state: ResearchState) -> dict:
