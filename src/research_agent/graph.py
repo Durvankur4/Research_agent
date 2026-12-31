@@ -113,7 +113,13 @@ def score_evidence(state: ResearchState) -> dict:
 
 
 def route_after_score(state: ResearchState) -> str:
-    ...
+    if len(state.get("accepted", [])) >= MIN_ACCEPTED:
+        return "write_answer"
+    if state.get("search_round", 0) < MAX_ROUNDS:
+        return "plan_search"
+    return "abstain"
+
+
 
 
 def write_answer(state: ResearchState) -> dict:
