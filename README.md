@@ -1,12 +1,10 @@
 # Research Agent
 
-Ask a question. The agent searches the web, scores each hit in Python, and answers only from sources that pass the proof bar. If the evidence is too weak after two rounds, it abstains.
-
+Ask a question. The agent searches the web, scores each hit in Python, and answers only from sources that pass the proof bar. If the evidence is still too weak after two rounds, it abstains.
 
 ![Example run](example.png)
 
-GitHub Pages landing page: `docs/index.html`. After Pages is enabled it will be at https://durvankur4.github.io/Research_agent/ and will link to the Streamlit app.
-
+Public landing page: [durvankur4.github.io/Research_agent](https://durvankur4.github.io/Research_agent/)
 
 ## Proof score
 
