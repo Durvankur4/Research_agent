@@ -147,7 +147,25 @@ def write_answer(state: ResearchState) -> dict:
 
 
 def abstain(state: ResearchState) -> dict:
-    ...
+    rejected = sorted(
+        state.get("rejected", []),
+        key=lambda hit: hit["proof_score"],
+        reverse=True,
+    )[:3]
+    lines = [
+        f"{hit['url']} {hit['proof_score']:.2f}" for hit in rejected
+    ]
+    answer = "Not enough evidence to answer."
+    if lines:
+        answer += "\nBest rejected sources:\n" + "\n".join(lines)
+    return {
+        "answer": answer,
+        "confidence": 0.0,
+        "abstained": True,
+        "trace": ["abstained: not enough accepted evidence"],
+    }
+
+
 
 
 def build_graph():
