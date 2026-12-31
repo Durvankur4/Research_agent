@@ -1,7 +1,7 @@
 langgraph
 langchain-core
-langchain-openrouter 
+langchain-openrouter
 ddgs
-pydantic 
+pydantic
 python-dotenv
 streamlit

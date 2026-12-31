@@ -7,7 +7,15 @@ authors = [
     { name = "Durvankur4", email = "durvankurchavan4@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "langgraph",
+    "langchain-core",
+    "langchain-openrouter",
+    "ddgs",
+    "pydantic",
+    "python-dotenv",
+    "streamlit",
+]
 
 [project.scripts]
 research-agent = "research_agent:main"
